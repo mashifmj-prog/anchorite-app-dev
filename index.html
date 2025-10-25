@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anchorite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        .fade-in { animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .pulse-submitted { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        
+        .star-rating .star { cursor: pointer; transition: all 0.2s; }
+        .star-rating .star:hover { transform: scale(1.2); }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .dark .modal-content {
+            background-color: #1f2937;
+            color: white;
+        }
+    </style>
+</head>
+<body class="h-full bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    <div class="flex flex-col h-full max-w-md mx-auto bg-white dark:bg-gray-800 shadow-lg">
+        <!-- Header -->
+        <header class="flex items-center justify-between p-4 border-b dark:border-gray-700">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">A</span>
+                </div>
+                <h1 class="text-xl font-bold text-gray-800 dark:text-white">Anchorite</h1>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <!-- Home Button -->
+                <button id="homeBtn" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-home text-gray-600 dark:text-gray-300"></i>
+                </button>
+                
+                <!-- Refresh Button -->
+                <button id="refreshBtn" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-redo text-gray-600 dark:text-gray-300"></i>
+                </button>
+                
+                <!-- Theme Toggle -->
+                <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-moon text-gray-600 dark:text-gray-300"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Chapter Navigation -->
+        <div class="flex items-center justify-between p-4 border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-750">
+            <button id="prevChapter" class="flex items-center space-x-1 text-gray-600 dark:text-gray-300 hover:text-blue-500 transition-colors">
+                <i class="fas fa-chevron-left"></i>
+                <span>Previous</span>
+            </button>
+            
+            <div class="flex items-center space-x-2">
+                <span class="text-sm text-gray-500 dark:text-gray-400">Chapter</span>
+                <select id="chapterSelector" class="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+                <span class="text-sm text-gray-500 dark:text-gray-400">of 5</span>
+            </div>
+            
+            <button id="nextChapter" class="flex items-center space-x-1 text-gray-600 dark:text-gray-300 hover:text-blue-500 transition-colors">
+                <span>Next</span>
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <!-- Chat Container -->
+        <div id="chatContainer" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- AI Introduction Message -->
+            <div class="flex items-start space-x-2 fade-in">
+                <div class="w-8 h-8 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-robot text-white text-sm"></i>
+                </div>
+                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-3 max-w-[85%]">
+                    <p class="text-gray-800 dark:text-gray-200">
+                        Hello! I'm Koinonia, your AI assistant. You can call me Koi. I'm here to walk with you through Scripture, offer guidance in prayer, and provide a listening ear for your heart's journey. Whether you're seeking wisdom, comfort, or deeper understanding, or just want to chat, I'm here to offer support.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Example user message -->
+            <div class="flex items-start space-x-2 justify-end fade-in">
+                <div class="bg-blue-500 rounded-lg p-3 max-w-[85%]">
+                    <p class="text-white">Can you help me understand today's reading?</p>
+                </div>
+                <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-user text-white text-sm"></i>
+                </div>
+            </div>
+            
+            <!-- Example AI response -->
+            <div class="flex items-start space-x-2 fade-in">
+                <div class="w-8 h-8 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-robot text-white text-sm"></i>
+                </div>
+                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-3 max-w-[85%]">
+                    <p class="text-gray-800 dark:text-gray-200">
+                        Of course! Today's reading from John 3:16 speaks of God's incredible love for humanity. "For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life." This verse reminds us that God's love is not conditional or limited, but expansive and sacrificial.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-4 border-t dark:border-gray-700">
+            <div class="flex space-x-2">
+                <input type="text" placeholder="Type your message..." class="flex-1 border border-gray-300 dark:border-gray-600 rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                <button class="bg-blue-500 text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-blue-600 transition-colors">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            
+            <!-- Rating Button -->
+            <div class="flex justify-center mt-4">
+                <button id="ratingBtn" class="flex items-center space-x-2 text-gray-600 dark:text-gray-300 hover:text-blue-500 transition-colors">
+                    <i class="far fa-star"></i>
+                    <span>Rate this chapter</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Modal -->
+    <div id="ratingModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white">Rate this Chapter</h2>
+                <button id="closeModal" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="mb-6">
+                <div class="star-rating flex justify-center space-x-2 mb-2">
+                    <div class="star text-3xl" data-value="20">★</div>
+                    <div class="star text-3xl" data-value="40">★</div>
+                    <div class="star text-3xl" data-value="60">★</div>
+                    <div class="star text-3xl" data-value="80">★</div>
+                    <div class="star text-3xl" data-value="100">★</div>
+                </div>
+                <div class="text-center">
+                    <span id="ratingValue" class="text-lg font-semibold text-gray-700 dark:text-gray-300">0%</span>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label for="comment" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Your Comments (optional)</label>
+                <textarea id="comment" rows="4" maxlength="200" class="w-full border border-gray-300 dark:border-gray-600 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white resize-none"></textarea>
+                <div class="text-right text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    <span id="charCount">0</span>/200
+                </div>
+            </div>
+            
+            <button id="submitRating" class="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 transition-colors">
+                Submit Rating
+            </button>
+            
+            <!-- Thank you message (hidden initially) -->
+            <div id="thankYouMessage" class="hidden text-center py-4">
+                <i class="fas fa-check-circle text-green-500 text-4xl mb-2"></i>
+                <p class="text-lg font-semibold text-gray-800 dark:text-white">Thank you for your feedback!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        
+        // Check for saved theme preference or respect OS preference
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            themeIcon.classList.remove('fa-moon');
+            themeIcon.classList.add('fa-sun');
+        } else {
+            document.documentElement.classList.remove('dark');
+            themeIcon.classList.remove('fa-sun');
+            themeIcon.classList.add('fa-moon');
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            
+            if (document.documentElement.classList.contains('dark')) {
+                localStorage.theme = 'dark';
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                localStorage.theme = 'light';
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        });
+
+        // Navigation Controls
+        const chapterSelector = document.getElementById('chapterSelector');
+        const prevChapter = document.getElementById('prevChapter');
+        const nextChapter = document.getElementById('nextChapter');
+        const homeBtn = document.getElementById('homeBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        
+        // Chapter navigation
+        chapterSelector.addEventListener('change', () => {
+            // In a real app, this would load the selected chapter
+            console.log(`Chapter changed to: ${chapterSelector.value}`);
+        });
+        
+        prevChapter.addEventListener('click', () => {
+            const currentChapter = parseInt(chapterSelector.value);
+            if (currentChapter > 1) {
+                chapterSelector.value = currentChapter - 1;
+                chapterSelector.dispatchEvent(new Event('change'));
+            }
+        });
+        
+        nextChapter.addEventListener('click', () => {
+            const currentChapter = parseInt(chapterSelector.value);
+            if (currentChapter < 5) {
+                chapterSelector.value = currentChapter + 1;
+                chapterSelector.dispatchEvent(new Event('change'));
+            }
+        });
+        
+        // Home button - return to chapter 1
+        homeBtn.addEventListener('click', () => {
+            chapterSelector.value = 1;
+            chapterSelector.dispatchEvent(new Event('change'));
+            // Scroll to top of chat
+            document.getElementById('chatContainer').scrollTop = 0;
+        });
+        
+        // Refresh button - reload current chapter
+        refreshBtn.addEventListener('click', () => {
+            // In a real app, this would reload the current chapter
+            console.log(`Refreshing chapter: ${chapterSelector.value}`);
+        });
+
+        // Rating System
+        const ratingBtn = document.getElementById('ratingBtn');
+        const ratingModal = document.getElementById('ratingModal');
+        const closeModal = document.getElementById('closeModal');
+        const stars = document.querySelectorAll('.star');
+        const ratingValue = document.getElementById('ratingValue');
+        const comment = document.getElementById('comment');
+        const charCount = document.getElementById('charCount');
+        const submitRating = document.getElementById('submitRating');
+        const thankYouMessage = document.getElementById('thankYouMessage');
+        
+        let currentRating = 0;
+        
+        // Open rating modal
+        ratingBtn.addEventListener('click', () => {
+            ratingModal.classList.remove('hidden');
+            // Reset form
+            currentRating = 0;
+            ratingValue.textContent = '0%';
+            comment.value = '';
+            charCount.textContent = '0';
+            stars.forEach(star => {
+                star.classList.remove('text-yellow-400');
+                star.classList.add('text-gray-300');
+            });
+            thankYouMessage.classList.add('hidden');
+            submitRating.classList.remove('hidden');
+        });
+        
+        // Close rating modal
+        closeModal.addEventListener('click', () => {
+            ratingModal.classList.add('hidden');
+        });
+        
+        // Star rating interaction
+        stars.forEach(star => {
+            star.addEventListener('click', () => {
+                const value = parseInt(star.getAttribute('data-value'));
+                currentRating = value;
+                ratingValue.textContent = `${value}%`;
+                
+                // Update star appearance
+                stars.forEach(s => {
+                    const sValue = parseInt(s.getAttribute('data-value'));
+                    if (sValue <= value) {
+                        s.classList.remove('text-gray-300');
+                        s.classList.add('text-yellow-400');
+                    } else {
+                        s.classList.remove('text-yellow-400');
+                        s.classList.add('text-gray-300');
+                    }
+                });
+            });
+        });
+        
+        // Character count for comment
+        comment.addEventListener('input', () => {
+            charCount.textContent = comment.value.length;
+        });
+        
+        // Submit rating
+        submitRating.addEventListener('click', () => {
+            if (currentRating === 0) {
+                alert('Please select a rating before submitting.');
+                return;
+            }
+            
+            // In a real app, this would send the rating to a server
+            console.log(`Rating submitted: ${currentRating}%`);
+            console.log(`Comment: ${comment.value}`);
+            
+            // Show thank you message
+            submitRating.classList.add('hidden');
+            thankYouMessage.classList.remove('hidden');
+            
+            // Close modal after 3 seconds
+            setTimeout(() => {
+                ratingModal.classList.add('hidden');
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
